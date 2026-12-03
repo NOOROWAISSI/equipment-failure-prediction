@@ -1,5 +1,10 @@
 import argparse
 import time
+import warnings
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from experiments.noor.threshold_analysis import compare_thresholds
 import pandas as pd
 from sklearn.base import clone
 from sklearn.model_selection import GridSearchCV, train_test_split
@@ -33,13 +38,24 @@ def main():
     out = RESULTS_DIR / "noor" / ("quick" if args.quick else "full")
     out.mkdir(parents=True, exist_ok=True)
     rows = []
+    threshold_rows = []
 
     def run(name, model):
         start = time.perf_counter()
         try:
-            model.fit(X, y)
-            result = evaluate_predictions(v, model.predict(V), scores(model, V))
-            rows.append(dict(experiment=name, status="ok", seconds=time.perf_counter()-start, **result))
+            with warnings.catch_warnings(record=True) as caught:
+                warnings.simplefilter("always")
+                model.fit(X, y)
+            score = scores(model, V)
+            result = evaluate_predictions(v, model.predict(V), score)
+            messages = " | ".join(dict.fromkeys(str(w.message) for w in caught))
+            rows.append(dict(experiment=name, status="ok", seconds=time.perf_counter()-start,
+                             warnings=messages, **result))
+            cutoff = 0.0 if hasattr(model, "decision_function") else 0.5
+            comparison = compare_thresholds(v, score, cutoff)
+            comparison.insert(0, "experiment", name)
+            threshold_rows.append(comparison)
+            pd.concat(threshold_rows, ignore_index=True).to_csv(out / "threshold_metrics.csv", index=False)
         except Exception as exc:
             rows.append(dict(experiment=name, status="failed", error=str(exc)))
         pd.DataFrame(rows).to_csv(out / "validation_metrics.csv", index=False)
@@ -68,7 +84,36 @@ def main():
                               return_train_score=True, n_jobs=1)
         run(name + "_tuned", search)
         if hasattr(search, "cv_results_"):
-            pd.DataFrame(search.cv_results_).to_csv(out / (name + "_cv.csv"), index=False)
+            cv = pd.DataFrame(search.cv_results_)
+            cv.to_csv(out / (name + "_cv.csv"), index=False)
+            param = next(iter(grids[name]))
+            x = range(len(cv))
+            fig, ax = plt.subplots()
+            ax.plot(x, cv["mean_train_score"], marker="o", label="Training F1")
+            ax.plot(x, cv["mean_test_score"], marker="o", label="CV F1")
+            ax.set_xticks(list(x), [str(p[param]) for p in cv["params"]])
+            ax.set(xlabel=param, ylabel="F1", title=name + " complexity experiment")
+            ax.legend()
+            fig.tight_layout()
+            fig.savefig(out / (name + "_learning_curve.png"), dpi=150)
+            plt.close(fig)
+
+    if threshold_rows:
+        table = pd.concat(threshold_rows, ignore_index=True)
+        costs = table.pivot(index="experiment", columns="setting", values="cost")
+        ax = costs.plot.bar(figsize=(12, 5), title="Validation cost: default vs selected threshold")
+        ax.set_ylabel("Error cost")
+        ax.figure.tight_layout()
+        ax.figure.savefig(out / "threshold_cost.png", dpi=150)
+        plt.close(ax.figure)
+    valid = pd.DataFrame(rows)
+    valid = valid[valid["status"] == "ok"]
+    if not valid.empty:
+        ax = valid.set_index("experiment")[["precision", "recall", "f1", "roc_auc"]].plot.bar(figsize=(12, 5))
+        ax.set_ylabel("Score")
+        ax.figure.tight_layout()
+        ax.figure.savefig(out / "model_comparison.png", dpi=150)
+        plt.close(ax.figure)
 
 
 if __name__ == "__main__":
