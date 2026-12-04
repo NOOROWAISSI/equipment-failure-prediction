@@ -1,0 +1,4 @@
+model,threshold,cv_tuned_cost,val_default_cost,val_tuned_cost,val_fp,val_fn,val_recall
+Random Forest (balanced),0.09,33930,22020,6610,411,5,0.975
+Gaussian Naive Bayes,1.4515815762282146e-45,48690,15290,10030,553,9,0.955
+Decision Tree,1.0,132640,30210,30210,71,59,0.705
