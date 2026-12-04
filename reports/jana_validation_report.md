@@ -39,35 +39,150 @@ evaluated on the separate validation partition.
 GaussianNB had the lowest default validation cost. After tuning, the balanced
 forest at a threshold of 0.09 detected 195 of 200 failures. Compared with its
 default decision, it caught 38 additional failures and raised 359 additional
-false alarms, saving 15,410 cost units. It is Jana's candidate for comparison
-with Noor's models.
+false alarms, saving 15,410 cost units. It was selected as the final shared model.
 
-## Robustness and failure cases
 
-The following experiments used GaussianNB at its default threshold on the same
-validation records. Missingness and noise used seed 42.
+## Final model selection
 
-| Validation condition | FP | FN | Cost |
-|---|---:|---:|---:|
-| Original validation data | 379 | 23 | 15,290 |
-| 10% additional missing readings | 357 | 23 | 15,070 |
-| Noise within ±5% | 378 | 23 | 15,280 |
-| 20% increase in aa_000 | 382 | 23 | 15,320 |
+The balanced Random Forest was selected after comparing
+the six models and the majority baseline.
 
-The shift changed three predictions, all additional false alarms. On the original
-validation data, GaussianNB missed an APS failure at row 25712 despite assigning
-it a positive-class probability near zero. It assigned probability 1.0 to
-negative row 29074. These errors illustrate why the interface displays a caution
-alongside the model's probability.
+Its validation cost was 6,610, compared with 7,420
+for Noor's best scaled SVM configuration.
 
-## Interface and tests
+The shared model is defined in `src/models/final_model.py`.
 
-The Streamlit demo accepts an example truck or an uploaded CSV. It reports each
-prediction, the model probability of APS failure and the number of missing
-readings. A three-row CSV was tested manually. The seven shared tests and two
-automated interface cases passed. The demo currently uses GaussianNB.
+- Number of trees: 100
+- Class weight: balanced
+- Random state: 42
+- Decision threshold: 0.09
+- Training records: 48,000
+- Validation records: 12,000
 
-## Pending joint evaluation
+## Final validation performance
 
-The six-model comparison, final model selection and held-out test evaluation
-remain joint tasks. The test dataset was not used for the results in this report.
+| Metric | Result |
+|---|---:|
+| Accuracy | 96.53% |
+| Precision | 32.18% |
+| Recall | 97.50% |
+| F1-score | 48.39% |
+| ROC-AUC | 0.9929 |
+| True negatives | 11,389 |
+| False positives | 411 |
+| False negatives | 5 |
+| True positives | 195 |
+| Total cost | 6,610 |
+
+![Confusion matrix](jana_final_confusion_matrix.png)
+
+## Robustness testing
+
+The final model was fitted once using the training
+partition. All perturbation experiments were performed
+on the validation partition without retraining or
+changing the threshold.
+
+The random seed was fixed at 42. Additional missingness
+was simulated by masking feature values. Gaussian noise
+and distribution shifts were scaled using feature
+standard deviations calculated from training data.
+
+| Experiment | Level | Recall | FP | FN | Cost |
+|---|---:|---:|---:|---:|---:|
+| Clean Validation | 0% | 97.50% | 411 | 5 | 6,610 |
+| Missing Values | 5% | 97.00% | 420 | 6 | 7,200 |
+| Missing Values | 10% | 97.00% | 429 | 6 | 7,290 |
+| Missing Values | 20% | 96.00% | 411 | 8 | 8,110 |
+| Gaussian Noise | 5% | 97.50% | 1,644 | 5 | 18,940 |
+| Gaussian Noise | 10% | 96.50% | 2,400 | 7 | 27,500 |
+| Gaussian Noise | 20% | 96.50% | 4,324 | 7 | 46,740 |
+| Distribution Shift | 10% | 99.00% | 992 | 2 | 10,920 |
+| Distribution Shift | 20% | 100.00% | 5,689 | 0 | 56,890 |
+| Distribution Shift | 30% | 100.00% | 11,391 | 0 | 113,910 |
+
+![Robustness cost](jana_final_robustness_cost.png)
+
+![Robustness recall](jana_final_robustness_recall.png)
+
+The model was relatively robust to additional missing
+values. At a masking rate of 20%, recall remained at 96%
+and the cost increased to 8,110.
+
+Gaussian noise increased false positives considerably.
+At a noise level of 0.20 training standard deviations,
+the total cost reached 46,740.
+
+Distribution shift was the most challenging condition.
+At a shift of 0.30 training standard deviations, recall
+reached 100%, but 11,391 false positives were generated.
+
+These artificial stress tests show that high recall
+alone does not guarantee useful or economical predictions.
+They do not represent measured real-world sensor failure
+rates.
+
+Earlier GaussianNB robustness experiments are retained
+as historical results in the results directory.
+
+## Error analysis
+
+The model detected 195 of 200 APS failures and missed
+five failures on the original validation partition.
+
+The five false negatives had model scores between
+0.00 and 0.06, below the selected threshold of 0.09.
+
+False positives had an average of 29.72 missing features,
+compared with 13.69 for correctly classified records.
+This indicates an association but does not establish
+that missingness directly caused the errors.
+
+False positives contributed 4,110 cost units.
+False negatives contributed 2,500 cost units.
+
+![Error cost](jana_final_error_cost.png)
+
+Detailed error records and summaries are available in
+`results/jana_final_errors.csv` and
+`results/jana_final_error_summary.csv`.
+
+## Streamlit application
+
+The decision support interface now uses the shared
+balanced Random Forest instead of GaussianNB.
+
+The interface accepts an example truck or uploaded CSV
+readings and displays predictions, model scores and
+missing reading counts.
+
+A failure alert is generated when the positive-class
+score is greater than or equal to 0.09.
+
+The interface uses the shared decision function rather
+than default classifier predictions.
+
+Model scores are not calibrated guarantees of failure
+probability and should support technical inspection
+rather than replace it.
+
+## Automated testing
+
+All 24 automated project tests passed in the local run.
+
+- Noor model tests: 5 passed
+- Shared foundation tests: 7 passed
+- Streamlit and decision rule tests: 8 passed
+- Threshold analysis tests: 4 passed
+
+The interface tests cover scores below, equal to,
+and above the selected decision threshold.
+
+## Evaluation scope
+
+All results in this report use the training and
+validation partitions. No held-out test data was used
+to produce the updated robustness and error analysis.
+
+Held-out evaluation and final report consolidation
+are handled separately by Noor.

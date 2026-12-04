@@ -1,0 +1,4 @@
+error_type,samples,average_probability,average_missing_features,total_cost
+Correct,11584,0.015269337016574585,13.693370165745856,0
+False Negative,5,0.026000000000000002,11.0,2500
+False Positive,411,0.27019464720194647,29.717761557177617,4110
