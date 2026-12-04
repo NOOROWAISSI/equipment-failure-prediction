@@ -70,7 +70,7 @@ if st.button("Predict"):
             "APS failure predicted" if label == 1 else "No APS failure predicted"
             for label in labels
         ],
-        "Model probability of APS failure": probabilities[:, positive_column],
+        "Model probability of APS failure": [format(value, '.2e') for value in probabilities[:, positive_column]],
         "Missing readings": features.isna().sum(axis=1).to_numpy(),
     })
     st.dataframe(results, hide_index=True)
