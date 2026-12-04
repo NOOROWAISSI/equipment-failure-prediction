@@ -42,7 +42,7 @@ The Decision Tree without a depth limit had 100% training recall and 70.5% valid
 We used F1-score for some tuning experiments and error cost for others. For the final comparison, we used the same cost function for all models. We only tested a limited number of parameter values.
 
 ![KNN complexity](../results/noor/full/knn_learning_curve.png)
-![Jana training and validation recall](jana_recall.png)
+![Jana training and validation recall](figures/jana_recall.png)
 
 ## 4. Decision threshold and shared comparison
 In our first threshold experiment, we selected and evaluated the thresholds using the same validation set. This could make the results look better than they really are. We later changed our approach to select thresholds using cross-validation on the training set.
@@ -83,8 +83,8 @@ The results show that the model can handle some additional missing values. Howev
 
 We also examined the incorrect predictions on the clean validation set. The five false negatives had scores between 0 and 0.06. False positives had an average of 29.72 missing features, compared with 13.69 for correctly classified records. This suggests a relationship between missing values and errors, but it does not prove that missing values caused the errors. The false positives cost 4,110 units and the false negatives cost 2,500 units.
 
-![Robustness cost](jana_final_robustness_cost.png)
-![Robustness recall](jana_final_robustness_recall.png)
+![Robustness cost](figures/jana_final_robustness_cost.png)
+![Robustness recall](figures/jana_final_robustness_recall.png)
 
 ## 6. Official test evaluation and limitation
 On December 4, we ran the final evaluation using the selected Random Forest settings. We first checked that the validation results matched our previous results. The model was trained on the same 48,000 training records, without adding validation or test records to training. The results are saved in `results/final_test.json`.

@@ -8,6 +8,10 @@ root = Path(__file__).resolve().parents[1]
 results = root / "results"
 reports = root / "reports"
 reports.mkdir(exist_ok=True)
+figures = reports / "figures"
+supporting = reports / "supporting"
+figures.mkdir(exist_ok=True)
+supporting.mkdir(exist_ok=True)
 
 
 def save_chart(table, title, ylabel, filename, fmt):
@@ -22,7 +26,7 @@ def save_chart(table, title, ylabel, filename, fmt):
     ax.margins(y=0.22)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.10), ncol=2)
     ax.figure.tight_layout()
-    ax.figure.savefig(reports / filename, dpi=180, bbox_inches="tight")
+    ax.figure.savefig(figures / filename, dpi=180, bbox_inches="tight")
     plt.close(ax.figure)
 
 
@@ -101,7 +105,7 @@ among the three tested depths. Balanced weights reduced the forest's default
 cross-validation cost from 131,560 to 112,640. GaussianNB achieved its lowest
 cost among the three smoothing values tested at 1e-9.
 
-![Training and validation recall](jana_recall.png)
+![Training and validation recall](../figures/jana_recall.png)
 
 ## Decision thresholds
 
@@ -111,7 +115,7 @@ evaluated on the separate validation partition.
 
 {chr(10).join(threshold_table)}
 
-![Validation cost before and after tuning](jana_cost.png)
+![Validation cost before and after tuning](../figures/jana_cost.png)
 
 GaussianNB had the lowest default validation cost. After tuning, the balanced
 forest at a threshold of 0.09 detected 195 of 200 failures. Compared with its
@@ -145,10 +149,10 @@ The six-model comparison, final model selection and held-out test evaluation
 remain joint tasks. The test dataset was not used for the results in this report.
 """
 
-(reports / "jana_validation_report.md").write_text(report, encoding="utf-8")
-print("Saved: reports/jana_validation_report.md")
-print("Saved: reports/jana_recall.png")
-print("Saved: reports/jana_cost.png")
+(supporting / "jana_validation_report.md").write_text(report, encoding="utf-8")
+print("Saved: reports/supporting/jana_validation_report.md")
+print("Saved: reports/figures/jana_recall.png")
+print("Saved: reports/figures/jana_cost.png")
 
 
 # Final Random Forest validation results
@@ -212,7 +216,7 @@ for metric, ylabel, filename in [
     ax.grid(alpha=0.25)
 
     fig.tight_layout()
-    fig.savefig(reports / filename, dpi=180)
+    fig.savefig(figures / filename, dpi=180)
     plt.close(fig)
 
 
@@ -247,7 +251,7 @@ ax.set_title("Random Forest validation confusion matrix")
 fig.colorbar(image)
 fig.tight_layout()
 fig.savefig(
-    reports / "jana_final_confusion_matrix.png",
+    figures / "jana_final_confusion_matrix.png",
     dpi=180
 )
 plt.close(fig)
@@ -274,7 +278,7 @@ ax.margins(y=0.15)
 
 fig.tight_layout()
 fig.savefig(
-    reports / "jana_final_error_cost.png",
+    figures / "jana_final_error_cost.png",
     dpi=180
 )
 plt.close(fig)
@@ -299,7 +303,7 @@ for _, row in robustness.iterrows():
 
 # Update the existing report
 
-report_path = reports / "jana_validation_report.md"
+report_path = supporting / "jana_validation_report.md"
 
 old_report = report_path.read_text(encoding="utf-8")
 
@@ -345,7 +349,7 @@ The shared model is defined in `src/models/final_model.py`.
 | True positives | {int(clean['tp']):,} |
 | Total cost | {int(clean['cost']):,} |
 
-![Confusion matrix](jana_final_confusion_matrix.png)
+![Confusion matrix](../figures/jana_final_confusion_matrix.png)
 
 ## Robustness testing
 
@@ -361,9 +365,9 @@ standard deviations calculated from training data.
 
 {chr(10).join(final_table)}
 
-![Robustness cost](jana_final_robustness_cost.png)
+![Robustness cost](../figures/jana_final_robustness_cost.png)
 
-![Robustness recall](jana_final_robustness_recall.png)
+![Robustness recall](../figures/jana_final_robustness_recall.png)
 
 The model was relatively robust to additional missing
 values. At a masking rate of 20%, recall remained at 96%
@@ -401,7 +405,7 @@ that missingness directly caused the errors.
 False positives contributed 4,110 cost units.
 False negatives contributed 2,500 cost units.
 
-![Error cost](jana_final_error_cost.png)
+![Error cost](../figures/jana_final_error_cost.png)
 
 Detailed error records and summaries are available in
 `results/jana_final_errors.csv` and

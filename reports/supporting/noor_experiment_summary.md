@@ -67,3 +67,6 @@ KNN at K=1 has a large generalization gap despite the highest CV F1. At K=35 bot
 ## Remaining work
 
 Compare all team models on the same validation split, select the model and freeze its threshold before final test evaluation, integrate the application, and combine the technical report. AI assistance in coding and documentation must be disclosed in the submission; both students must independently understand and reproduce their work.
+
+
+**Note:** This is a historical development report. See [the final report](../final_report.md) for the final comparison and evaluation.

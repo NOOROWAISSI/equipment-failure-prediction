@@ -50,3 +50,6 @@ All 16 tests and 12 full experiments completed locally on December 3, 2026. The 
 ## Contribution and integration notes
 
 Noor's assigned work covers the shared loading and preprocessing foundation, exploratory analysis, KNN from scratch, KNN/logistic regression/SVM pipelines, scaling and PCA comparisons, tuning, threshold analysis and associated tests. This draft is not the combined final report: baseline and other models, robustness experiments, application integration and final test results belong in the team report after verification. AI assistance was used in code and documentation development and should be disclosed accurately in the submission; the student should verify and be able to explain the implementation and results.
+
+
+**Note:** This is a historical development report. See [the final report](../final_report.md) for the final comparison and evaluation.

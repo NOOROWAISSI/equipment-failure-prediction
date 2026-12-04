@@ -20,7 +20,7 @@ among the three tested depths. Balanced weights reduced the forest's default
 cross-validation cost from 131,560 to 112,640. GaussianNB achieved its lowest
 cost among the three smoothing values tested at 1e-9.
 
-![Training and validation recall](jana_recall.png)
+![Training and validation recall](../figures/jana_recall.png)
 
 ## Decision thresholds
 
@@ -34,7 +34,7 @@ evaluated on the separate validation partition.
 | Gaussian Naive Bayes | 1.4516e-45 | 15,290 | 10,030 | 553 | 9 | 95.5% |
 | Decision Tree | 1 | 30,210 | 30,210 | 71 | 59 | 70.5% |
 
-![Validation cost before and after tuning](jana_cost.png)
+![Validation cost before and after tuning](../figures/jana_cost.png)
 
 GaussianNB had the lowest default validation cost. After tuning, the balanced
 forest at a threshold of 0.09 detected 195 of 200 failures. Compared with its
@@ -74,7 +74,7 @@ The shared model is defined in `src/models/final_model.py`.
 | True positives | 195 |
 | Total cost | 6,610 |
 
-![Confusion matrix](jana_final_confusion_matrix.png)
+![Confusion matrix](../figures/jana_final_confusion_matrix.png)
 
 ## Robustness testing
 
@@ -101,9 +101,9 @@ standard deviations calculated from training data.
 | Distribution Shift | 20% | 100.00% | 5,689 | 0 | 56,890 |
 | Distribution Shift | 30% | 100.00% | 11,391 | 0 | 113,910 |
 
-![Robustness cost](jana_final_robustness_cost.png)
+![Robustness cost](../figures/jana_final_robustness_cost.png)
 
-![Robustness recall](jana_final_robustness_recall.png)
+![Robustness recall](../figures/jana_final_robustness_recall.png)
 
 The model was relatively robust to additional missing
 values. At a masking rate of 20%, recall remained at 96%
@@ -141,7 +141,7 @@ that missingness directly caused the errors.
 False positives contributed 4,110 cost units.
 False negatives contributed 2,500 cost units.
 
-![Error cost](jana_final_error_cost.png)
+![Error cost](../figures/jana_final_error_cost.png)
 
 Detailed error records and summaries are available in
 `results/jana_final_errors.csv` and
