@@ -1,6 +1,6 @@
 # Final held-out evaluation
 
-The balanced Random Forest configuration was selected using development results before opening the official test set: 100 trees, class_weight=balanced, random_state=42, threshold=0.09. It was fitted on the fixed 48,000-record training partition, without refitting on validation or test. The validation reproduction check passed. The following numbers are from Noor's local final evaluation output on December 4, 2026; the generated results/final_test.json still needs to be pushed.
+The balanced Random Forest configuration was selected using the documented development results before the December 4 final evaluation: 100 trees, class_weight=balanced, random_state=42, threshold=0.09. It was fitted on the fixed 48,000-record training partition, without refitting on validation or test. The validation reproduction check passed. The following numbers are recorded in `results/final_test.json` from Noor's December 4, 2026 run. Jana subsequently reported an earlier exploratory evaluation on the official test set by a previous assistant. Its timing, configurations, results and influence on development have not been independently established. Consequently, the official test set cannot be described as untouched throughout the project, and these metrics cannot be guaranteed to be a fully independent estimate. No further tuning on the official test set is permitted.
 
 | Metric | Validation (12,000) | Official test (16,000) | Test majority baseline |
 |---|---:|---:|---:|
