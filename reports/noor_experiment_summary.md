@@ -2,7 +2,7 @@
 
 ## Setup
 
-APS Failure at Scania Trucks. Full experiments used 48,000 training and 12,000 validation records with a stratified split and seed 42. The quick run used 6,000 training and 2,000 validation records. The official test set was not used. The results below are transcribed from local terminal output on December 3, 2026, not from independently retrieved CSV files.
+APS Failure at Scania Trucks. Full experiments used 48,000 training and 12,000 validation records with a stratified split and seed 42. The quick run used 6,000 training and 2,000 validation records. The official test set was not used. The results below correspond to the generated CSVs and plots from the December 3, 2026 local runs, committed under `results/noor/full` and `results/noor/quick`.
 
 All 16 unit tests passed locally. Scratch KNN and library KNN predictions agreed on all validation inputs in both runs. Twelve full experiments completed after an earlier interrupted attempt.
 
@@ -66,4 +66,4 @@ KNN at K=1 has a large generalization gap despite the highest CV F1. At K=35 bot
 
 ## Remaining work
 
-Preserve the original generated CSV files and plots from the local run, compare all team models on the same validation split, select the model and freeze its threshold before final test evaluation, integrate the application, and combine the technical report. AI assistance in coding and documentation must be disclosed in the submission; both students must independently understand and reproduce their work.
+Compare all team models on the same validation split, select the model and freeze its threshold before final test evaluation, integrate the application, and combine the technical report. AI assistance in coding and documentation must be disclosed in the submission; both students must independently understand and reproduce their work.
