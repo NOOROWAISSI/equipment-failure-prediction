@@ -1,0 +1,4 @@
+max_depth,mean_train_recall,mean_validation_recall
+5,0.629,0.549
+10,0.808,0.601
+None,1.000,0.675
