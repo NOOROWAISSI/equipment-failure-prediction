@@ -45,7 +45,7 @@ Run from the repository root with the pinned requirements and original dataset i
     python -m experiments.noor.run_experiments --quick
     python -m experiments.noor.run_experiments
 
-All 16 tests and 12 full experiments completed locally on December 3, 2026. The first full run was interrupted; the subsequent run completed, with SVM tuning taking approximately 401 seconds. The full experiment logs, confusion counts, CV tables, complexity plots and threshold comparisons are generated in results/noor/full. The files named learning_curve are parameter-complexity plots rather than training-size learning curves. See noor_experiment_summary.md for the detailed transcribed results. The original generated artifacts must still be committed from the local machine. No official test performance or robustness results are claimed here.
+All 16 tests and 12 full experiments completed locally on December 3, 2026. The first full run was interrupted; the subsequent run completed, with SVM tuning taking approximately 401 seconds. The full experiment logs, confusion counts, CV tables, complexity plots and threshold comparisons are generated in results/noor/full. The files named learning_curve are parameter-complexity plots rather than training-size learning curves. See noor_experiment_summary.md for the detailed results. The original generated artifacts are committed under `results/noor/full` and `results/noor/quick`. No official test performance or robustness results are claimed here.
 
 ## Contribution and integration notes
 
