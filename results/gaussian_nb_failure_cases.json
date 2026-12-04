@@ -1,0 +1,16 @@
+{
+  "false_negative": {
+    "dataset_row_index": 25712,
+    "actual": "pos",
+    "predicted": "neg",
+    "model_probability_pos": 2.494523878352398e-98,
+    "missing_readings": 7
+  },
+  "false_positive": {
+    "dataset_row_index": 29074,
+    "actual": "neg",
+    "predicted": "pos",
+    "model_probability_pos": 1.0,
+    "missing_readings": 60
+  }
+}
