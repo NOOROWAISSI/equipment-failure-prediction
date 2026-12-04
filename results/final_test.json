@@ -1,0 +1,42 @@
+{
+  "model": "Random Forest (balanced)",
+  "threshold": 0.09,
+  "training_records": 48000,
+  "test_records": 16000,
+  "validation": {
+    "accuracy": 0.9653333333333334,
+    "precision": 0.3217821782178218,
+    "recall": 0.975,
+    "f1": 0.4838709677419355,
+    "roc_auc": 0.9928663135593221,
+    "tn": 11389,
+    "fp": 411,
+    "fn": 5,
+    "tp": 195,
+    "cost": 6610
+  },
+  "test": {
+    "accuracy": 0.968125,
+    "precision": 0.42196531791907516,
+    "recall": 0.9733333333333334,
+    "f1": 0.5887096774193549,
+    "roc_auc": 0.9930641920000001,
+    "tn": 15125,
+    "fp": 500,
+    "fn": 10,
+    "tp": 365,
+    "cost": 10000
+  },
+  "majority_baseline": {
+    "accuracy": 0.9765625,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "roc_auc": 0.5,
+    "tn": 15625,
+    "fp": 0,
+    "fn": 375,
+    "tp": 0,
+    "cost": 187500
+  }
+}
