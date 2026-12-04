@@ -1,0 +1,17 @@
+{
+  "model": "GaussianNB",
+  "var_smoothing": 1e-11,
+  "cv_folds": 5,
+  "metrics": {
+    "accuracy": 0.9656875,
+    "precision": 0.310683951721055,
+    "recall": 0.86875,
+    "f1": 0.45768850839644387,
+    "roc_auc": 0.9644034030720339,
+    "tn": 45658,
+    "fp": 1542,
+    "fn": 105,
+    "tp": 695,
+    "cost": 67920
+  }
+}

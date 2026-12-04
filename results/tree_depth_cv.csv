@@ -1,0 +1,4 @@
+max_depth,mean_train_recall,mean_validation_recall,fn,fp,total_cv_cost
+5,0.629,0.549,361,93,181430
+10,0.808,0.601,319,135,160850
+None,1.0,0.675,260,264,132640
