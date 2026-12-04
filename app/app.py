@@ -1,3 +1,4 @@
+
 import sys
 from pathlib import Path
 
@@ -9,11 +10,16 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.config import ARTIFACTS_DIR, RAW_DATA_DIR
+from src.models.final_model import (
+    THRESHOLD,
+    positive_scores,
+    predict_at_threshold,
+)
 
 
 @st.cache_resource
 def load_model():
-    return joblib.load(ARTIFACTS_DIR / "gaussian_nb_demo.joblib")
+    return joblib.load(ARTIFACTS_DIR / "final_model.joblib")
 
 
 @st.cache_data
@@ -26,26 +32,41 @@ def load_example():
 st.title("APS Failure Prediction")
 st.write("Use the example truck or upload your own CSV readings.")
 
+st.caption(
+    f"Model: Balanced Random Forest | "
+    f"Decision threshold: {THRESHOLD:.2f}"
+)
+
 example = load_example()
-uploaded = st.file_uploader("Upload a CSV file (optional)", type="csv")
+uploaded = st.file_uploader(
+    "Upload a CSV file (optional)",
+    type="csv"
+)
 
 if uploaded is None:
     readings = example
     st.write("Example truck loaded. Click Predict to try it.")
 else:
     try:
-        readings = pd.read_csv(uploaded, na_values=["na", "NA"])
+        readings = pd.read_csv(
+            uploaded,
+            na_values=["na", "NA"]
+        )
     except (ValueError, UnicodeDecodeError):
         st.error("Could not read the CSV file.")
         st.stop()
 
 missing = example.columns.difference(readings.columns)
+
 if len(missing):
     st.error("Missing columns: " + ", ".join(missing))
     st.stop()
 
 try:
-    features = readings[example.columns].apply(pd.to_numeric, errors="raise")
+    features = readings[example.columns].apply(
+        pd.to_numeric,
+        errors="raise"
+    )
 except ValueError:
     st.error("Use numbers for readings. Leave missing values blank.")
     st.stop()
@@ -59,19 +80,40 @@ if features.isin([float("inf"), float("-inf")]).any().any():
     st.stop()
 
 if st.button("Predict"):
-    model = load_model()
-    probabilities = model.predict_proba(features)
-    labels = model.classes_[probabilities.argmax(axis=1)]
-    positive_column = list(model.classes_).index(1)
+    try:
+        model = load_model()
+    except FileNotFoundError:
+        st.error(
+            "Model not found. Run "
+            "python -m experiments.prepare_demo_model first."
+        )
+        st.stop()
+
+    scores = positive_scores(model, features)
+    labels = predict_at_threshold(model, features)
 
     results = pd.DataFrame({
         "Truck": range(1, len(features) + 1),
         "Prediction": [
-            "APS failure predicted" if label == 1 else "No APS failure predicted"
+            "APS failure predicted"
+            if label == 1
+            else "No APS failure predicted"
             for label in labels
         ],
-        "Model probability of APS failure": [format(value, '.2e') for value in probabilities[:, positive_column]],
+        "Model probability of APS failure": [
+            format(value, ".2%") for value in scores
+        ],
         "Missing readings": features.isna().sum(axis=1).to_numpy(),
     })
+
     st.dataframe(results, hide_index=True)
-    st.caption("The model can make mistakes even when its probability is near 0 or 1.")
+
+    st.caption(
+        f"A failure alert is generated when the model score "
+        f"is at least {THRESHOLD:.0%}."
+    )
+
+    st.caption(
+        "Model scores are not guaranteed failure probabilities. "
+        "Predictions should support, not replace, technical inspection."
+    )
