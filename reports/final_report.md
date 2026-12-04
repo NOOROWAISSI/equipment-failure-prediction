@@ -1,6 +1,17 @@
 # Equipment Failure Prediction
-Data Mining and Machine Learning — An-Najah National University
-Team: Noor and Jana | December 2026
+**An-Najah National University**
+
+Computer Engineering Department
+
+Data Mining and Machine Learning
+
+**Prepared by:**
+- Noor Owaissi — 12217844
+- Jana Abu Turabi — 12240035
+
+**First Semester 2026/2027**
+
+December 2026
 
 ## 1. Engineering problem
 In this project, we built a system to predict failures related to the Air Pressure System (APS) in Scania trucks. The positive class represents an APS failure, while the negative class represents a failure in another part of the truck. A negative prediction does not mean that the truck has no problems. Missing an APS failure costs 500 units, while an unnecessary inspection costs 10 units. For this reason, we compared our models mainly using the total error cost (10 FP + 500 FN), not just accuracy. The system helps maintenance technicians decide which trucks need further inspection.
