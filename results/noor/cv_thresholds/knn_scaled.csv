@@ -1,0 +1,2 @@
+experiment,threshold,cv_cost,default_cost,accuracy,precision,recall,f1,roc_auc,tn,fp,fn,tp,cost
+knn_scaled,0.2,79780,46310,0.9834166666666667,0.5014577259475219,0.86,0.6335174953959485,0.9264995762711864,11629,171,28,172,15710
