@@ -3,15 +3,23 @@ Data Mining and Machine Learning — An-Najah National University
 Team: Noor and Jana | December 2026
 
 ## 1. Engineering problem
-The decision support system flags Scania trucks for inspection of the air pressure system (APS). A positive class denotes an APS-related failure, whereas a negative class denotes a failure in another component, not necessarily a healthy truck. Missing an APS failure costs 500 units and an unnecessary APS inspection costs 10 units. Consequently, the main selection criterion is total error cost, 10 FP + 500 FN, rather than accuracy alone. The intended user is a maintenance technician; the model supports rather than replaces inspection.
+In this project, we built a system to predict failures related to the Air Pressure System (APS) in Scania trucks. The positive class represents an APS failure, while the negative class represents a failure in another part of the truck. A negative prediction does not mean that the truck has no problems. Missing an APS failure costs 500 units, while an unnecessary inspection costs 10 units. For this reason, we compared our models mainly using the total error cost (10 FP + 500 FN), not just accuracy. The system helps maintenance technicians decide which trucks need further inspection.
 
 ## 2. Dataset and methodology
-The UCI APS Failure at Scania Trucks dataset contains 60,000 development records, 170 anonymized input features and a separate 16,000-record official test partition. The development set contains 1,000 positive cases. A fixed stratified 80/20 split (seed 42) gives 48,000 training records (800 positive) and 12,000 validation records (200 positive). The data dictionary is in data/data_dictionary.csv. The preprocessing pipeline removes columns with over 50% missingness, fills missing values with training medians and removes constant features. Outliers are retained because extreme readings may carry failure information. Scaled experiments standardize the retained inputs. PCA experiments retain components explaining 95% of training variance. PCA transforms features rather than selecting individual sensors. Preprocessing and PCA are fitted inside each training fold, and validation data are transformed with fitted statistics. Five-fold stratified cross-validation is used for model tuning. The earlier evaluation exposure limitation is explained in Section 6.
+We used the APS Failure at Scania Trucks dataset from the UCI Machine Learning Repository. It has 60,000 records for development, 170 input features and a separate test file with 16,000 records. Only 1,000 of the development records belong to the positive class, so the dataset is highly imbalanced.
+
+We used a stratified 80/20 split with random state 42. This gave us 48,000 training records with 800 positive cases and 12,000 validation records with 200 positive cases. We also prepared a data dictionary in `data/data_dictionary.csv`.
+
+During preprocessing, we removed columns with more than 50% missing values, replaced the remaining missing values with the median and removed constant features. We kept outliers because unusual readings may be related to actual failures. For the scaling experiments, we used standardization. We also tried PCA with 95% explained variance to reduce the number of dimensions. PCA creates new components instead of selecting individual original features.
+
+We used five-fold stratified cross-validation for tuning. In each fold, the preprocessing steps and PCA were fitted on the training portion only. This prevents the validation portion from affecting the preprocessing statistics. Section 6 explains a limitation concerning earlier use of the official test file.
 
 Dataset: https://archive.ics.uci.edu/dataset/421/aps%2Bfailure%2Bat%2Bscania%2Btrucks
 
 ## 3. Model implementation and controlled experiments
-Six classifiers are compared with a majority-class baseline: KNN, logistic regression, RBF SVM, decision tree, balanced random forest and Gaussian Naive Bayes. KNN is additionally implemented with NumPy, computing squared Euclidean distances in batches, selecting the K nearest records and voting. With identical fitted preprocessing and K=5, predictions matched scikit-learn on all 12,000 validation records. This verifies agreement for the tested inputs, not every possible tie case.
+We implemented six classifiers: KNN, Logistic Regression, SVM with an RBF kernel, Decision Tree, Random Forest and Gaussian Naive Bayes. We used a majority-class classifier as our baseline.
+
+We also implemented KNN from scratch using NumPy. The implementation calculates squared Euclidean distances in batches, finds the K nearest training samples and predicts the class by voting. To check our implementation, we compared it with scikit-learn using K=5 and the same preprocessed data. Both implementations returned the same predictions for all 12,000 validation records. This does not guarantee identical results for every possible case, especially when distances are tied.
 
 ### Scaling and PCA
 | Model | Raw F1 | Scaled F1 | PCA F1 | Tuned F1 |
@@ -20,18 +28,26 @@ Six classifiers are compared with a majority-class baseline: KNN, logistic regre
 | Logistic regression | .652 | .693 | .642 | .693 |
 | SVM | .058 | .476 | .502 | .582 |
 
-Raw means imputed and filtered but not standardized. Scaling improved default F1 for each model; distance-based KNN and RBF SVM are especially affected by feature ranges. PCA improved KNN and SVM but reduced logistic regression F1 relative to scaling. Unscaled logistic regression reached its iteration limit without convergence; this warning is retained in the experiment log.
+In the raw experiments, we handled missing values and removed unwanted features but did not apply scaling. From the table, we can see that scaling improved the F1-score of all three models. This was especially noticeable for SVM. KNN and RBF SVM depend on distances, so features with large values can affect their results more than other features. PCA improved KNN and SVM compared with scaling alone, but it reduced the F1-score of Logistic Regression. The unscaled Logistic Regression experiment also reached the maximum number of iterations without convergence.
 
 ![Model comparison](../results/noor/full/model_comparison.png)
 
 ### Hyperparameter tuning and complexity
-KNN tested K=1,5,15,35; K=1 gave training/CV F1 of 1.000/.658, showing a large generalization gap, while K=35 gave .491/.462, consistent with underfitting. Logistic regression tested C=.01,.1,1,10; C=1 gave .772/.716. SVM tested C=.1,1,10; C=.1 had zero positive F1 on both partitions, while C=10 gave .976/.465, showing overfitting. The unrestricted decision tree reached perfect training recall but only 70.5% validation recall; depth 5 had lower training-fold recall (62.9%). Balanced forest weights improved cross-validation cost compared with unweighted forest, and GaussianNB smoothing 1e-9 gave the lowest cost among its three tested values. These tuning objectives differed between subsets of models (F1 or cost); the shared threshold and validation comparison use cost. The explored settings are not an exhaustive search.
+For KNN, we tested K=1, 5, 15 and 35. With K=1, the training F1-score was 1.000, but the cross-validation score was .658. The large difference indicates overfitting. With K=35, both scores were low (.491 and .462), which suggests underfitting.
+
+For Logistic Regression, we tested C=.01, .1, 1 and 10. At C=1, the training and cross-validation F1-scores were .772 and .716. For SVM, we tested C=.1, 1 and 10. At C=.1, the F1-score for the positive class was zero in both training and cross-validation. At C=10, the scores were .976 and .465, which shows that the model performed much better on training data.
+
+The Decision Tree without a depth limit had 100% training recall and 70.5% validation recall. A tree with depth 5 had a training-fold recall of 62.9%. For Random Forest, using balanced class weights reduced cross-validation cost. For Gaussian Naive Bayes, a smoothing value of 1e-9 gave the lowest cost among the three tested values.
+
+We used F1-score for some tuning experiments and error cost for others. For the final comparison, we used the same cost function for all models. We only tested a limited number of parameter values.
 
 ![KNN complexity](../results/noor/full/knn_learning_curve.png)
 ![Jana training and validation recall](jana_recall.png)
 
 ## 4. Decision threshold and shared comparison
-The initial Noor threshold experiment selected and evaluated thresholds on the same validation partition, which may overstate performance. The revised comparison uses out-of-fold scores from the training partition: fit on four folds, score the fifth, repeat five times, and choose the score cutoff minimizing total error cost. Then fit the fixed configuration on 48,000 training records and apply the cutoff to the separate validation partition. KNN, tree, forest and Naive Bayes use positive-class scores; logistic regression and SVM use decision functions. Scores are not guaranteed calibrated probabilities. Raw and PCA variants were not repeated under the revised threshold method.
+In our first threshold experiment, we selected and evaluated the thresholds using the same validation set. This could make the results look better than they really are. We later changed our approach to select thresholds using cross-validation on the training set.
+
+For each model, we trained on four folds and obtained scores for the fifth fold. We repeated this for all five folds and selected the threshold with the lowest total error cost. After that, we trained the model on all 48,000 training records and evaluated it using the selected threshold on the separate validation set. KNN, Decision Tree, Random Forest and Naive Bayes use positive-class scores, while Logistic Regression and SVM use decision-function scores. These scores should not be treated as guaranteed probabilities. We did not repeat the raw and PCA experiments with the updated threshold selection method.
 
 | Configuration | Precision | Recall | F1 | ROC-AUC | Cost |
 |---|---:|---:|---:|---:|---:|
@@ -45,10 +61,10 @@ The initial Noor threshold experiment selected and evaluated thresholds on the s
 | KNN tuned | .733 | .685 | .708 | .840 | 32000 |
 | Majority baseline | 0 | 0 | 0 | .500 | 100000 |
 
-The balanced forest has the lowest validation cost among the compared configurations (93.39% below baseline). Its default cost was 22,020; selecting threshold .09 reduces cost to 6,610. The fixed configuration is 100 trees, balanced class weights, seed 42, threshold .09. It detects 195 of 200 positive validation cases, with 411 false alarms. The baseline achieves high accuracy only because positives are rare. All detailed confusion counts and accuracy values are in results/joint_validation_comparison.csv.
+We chose Random Forest because it gave the lowest validation cost among the configurations we compared. Its cost was 22,020 with the default decision rule and decreased to 6,610 after changing the threshold to 0.09. This is a 93.39% reduction compared with the baseline. Our final model uses 100 trees, balanced class weights, random state 42 and a threshold of 0.09. It detected 195 out of 200 APS failures and produced 411 false alarms. The baseline has high accuracy because most records are negative, but it misses every positive case. The full results are available in `results/joint_validation_comparison.csv`.
 
 ## 5. Robustness and error analysis
-The fixed forest was evaluated on copies of validation data, without retraining or threshold changes. Missingness was simulated by masking inputs, Gaussian noise and distribution shifts were scaled by training standard deviations, and seed 42 was used.
+To check how the final model behaves when the input data changes, we performed ten experiments using the validation set. We kept the same trained model and threshold. We introduced missing values, Gaussian noise and distribution shifts. The noise and shifts were based on standard deviations calculated from the training data, and we used random state 42.
 
 | Condition | Recall | FP | FN | Cost |
 |---|---:|---:|---:|---:|
@@ -63,13 +79,15 @@ The fixed forest was evaluated on copies of validation data, without retraining 
 | Shift .20 SD | 1.000 | 5689 | 0 | 56890 |
 | Shift .30 SD | 1.000 | 11391 | 0 | 113910 |
 
-Missingness is relatively well tolerated, but noise and shift sharply increase false alarms. At the largest shift, cost exceeds the clean majority baseline despite perfect recall. The stress tests are artificial, not measured sensor failure rates. Five missed failures had scores between 0 and .06. False positives had an average of 29.72 missing features versus 13.69 for correctly classified records; this is an association, not proof of causation. Clean validation false positives cost 4,110 and false negatives cost 2,500.
+The results show that the model can handle some additional missing values. However, adding noise or changing the distribution caused many more false positives. At the largest distribution shift, recall reached 100%, but the cost became higher than the clean baseline cost. This shows why recall alone is not enough to evaluate the system. These changes were simulated and do not represent actual measured sensor failure rates.
+
+We also examined the incorrect predictions on the clean validation set. The five false negatives had scores between 0 and 0.06. False positives had an average of 29.72 missing features, compared with 13.69 for correctly classified records. This suggests a relationship between missing values and errors, but it does not prove that missing values caused the errors. The false positives cost 4,110 units and the false negatives cost 2,500 units.
 
 ![Robustness cost](jana_final_robustness_cost.png)
 ![Robustness recall](jana_final_robustness_recall.png)
 
 ## 6. Official test evaluation and limitation
-The final evaluation on December 4 reproduced the fixed validation results before reading the official test partition. The forest was trained on the same 48,000 records, not on validation or test. Results are recorded in results/final_test.json.
+On December 4, we ran the final evaluation using the selected Random Forest settings. We first checked that the validation results matched our previous results. The model was trained on the same 48,000 training records, without adding validation or test records to training. The results are saved in `results/final_test.json`.
 
 | Metric | Validation | Official test | Test majority baseline |
 |---|---:|---:|---:|
@@ -84,12 +102,14 @@ The final evaluation on December 4 reproduced the fixed validation results befor
 | TP | 195 | 365 | 0 |
 | Cost | 6610 | 10000 | 187500 |
 
-The model detects 365 of 375 APS failures, reducing cost by 94.67% relative to the majority baseline. However, 500 unnecessary alerts remain. Recall is similar on validation and test.
+The model detected 365 out of 375 APS failures in the test file. Its total cost was 10,000, compared with 187,500 for the baseline. This is a reduction of 94.67%. The recall was close to the validation recall, but the model still produced 500 false alarms.
 
-**Prior test exposure:** After this run, Jana reported that an earlier assistant had evaluated the official test dataset during development. Its timing, configurations, results and influence on model decisions have not been independently established. The official test cannot therefore be described as untouched throughout development, and the reported metrics cannot be guaranteed fully independent. The final configuration was selected from the recorded validation comparison; no additional tuning using the official test results is permitted. A genuinely new external evaluation set would be needed for a fully independent confirmation.
+**Evaluation limitation:** An earlier AI-assisted experiment used the official test dataset during development, as reported by Jana. We have not verified the exact experiment or whether its results affected earlier decisions. Therefore, we cannot claim that the test set remained completely unused throughout the project. We selected the final model using the recorded validation results and did not use the final test results for further tuning. An additional independent dataset would be needed to confirm the model's performance.
 
 ## 7. Application and reproducibility
-The Streamlit application accepts an example truck or uploaded CSV, validates numeric readings and required columns, and displays predictions, model scores and missing-reading counts. It loads the shared forest artifact and applies the fixed score cutoff .09, including equality. Scores are not calibrated guarantees. The repository contains pinned dependencies, fixed seed, model code, experiment logs, plots and tests. The raw dataset and trained artifact are excluded from Git and must be downloaded or generated locally.
+We developed a simple Streamlit application where the user can use an example truck or upload a CSV file containing truck readings. The application checks the required columns and numeric values before making predictions. It displays the predicted class, model score and number of missing readings. A score greater than or equal to 0.09 produces an APS failure alert. We use the saved Random Forest model, and the scores are not guaranteed failure probabilities.
+
+The repository includes the source code, dependency versions, experiment results, plots and tests. The dataset and trained model file are not uploaded to GitHub because they can be downloaded or generated locally.
 
 Run from the repository root after placing the original CSV files in data/raw:
 
@@ -98,9 +118,13 @@ Run from the repository root after placing the original CSV files in data/raw:
     python -m experiments.prepare_demo_model
     python -m streamlit run app/app.py
 
-The preparation command trains the fixed model on the training partition only. The recorded final test should not be rerun for tuning. All 26 automated tests passed locally on December 4 in 8.34 seconds, including the threshold boundary and interface tests. A local example prediction also ran without a visible error. Earlier logs include a convergence warning and interrupted full run followed by successful completion.
+The preparation command trains the final model using only the training partition. It is not necessary to repeat the final test to run the application. After merging our work, we ran all 26 automated tests on December 4, and they passed in 8.34 seconds. We also ran an example prediction through the application without a visible error. During development, one full experiment run was interrupted and later completed successfully. We also recorded the Logistic Regression convergence warning.
 
 ## 8. Contributions and conclusion
-Noor: shared foundation, loading, exploratory analysis, preprocessing, scratch KNN, KNN/logistic/SVM experiments, scaling/PCA, threshold tuning, shared comparison and official test evaluation. Jana: dictionary, baseline, tree/forest/Naive Bayes experiments, threshold tuning, robustness and error analysis, interface and its tests. Both contributed to integration and documentation. AI assistance was used in implementation, experiment design, analysis and report drafting; both students are responsible for verifying, reproducing, explaining and modifying the submitted work.
+Noor worked on the project structure, data loading, exploratory analysis, preprocessing, KNN from scratch, KNN, Logistic Regression and SVM experiments, scaling, PCA, threshold tuning, the final comparison and test evaluation.
 
-The selected forest offers a cost-effective decision rule on the available data, but sensor distribution changes, false alarms, uncalibrated scores and prior test exposure limit the conclusions. Future work should include independent external evaluation and monitoring of input distribution and inspection workload.
+Jana worked on the data dictionary, baseline, Decision Tree, Random Forest and Naive Bayes experiments, threshold tuning, robustness, error analysis, the Streamlit application and its tests.
+
+We worked together on integration and documentation. We used AI tools to assist with coding, experiment design, result analysis and writing the report. Both team members are responsible for checking the work and understanding the code and results.
+
+From our experiments, Random Forest with a threshold of 0.09 was the best choice for this project based on validation cost. It detected most APS failures in the available data, but false alarms are still a problem, especially when the input distribution changes. The model scores are not calibrated probabilities, and the earlier test exposure limits our evaluation. In future work, we would test the model using a new independent dataset and study how changes in sensor readings affect the number of inspections.
